@@ -1,0 +1,1098 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<title>Nova AI | Smart Assistant</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F7FAF8;
+    color: #263B30;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 260px;
+    background: #EAF2ED;
+    padding: 25px 18px;
+    border-right: 1px solid #D5E5DA;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.logo-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: #A9CDB8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    color: #263B30;
+}
+
+.logo h2 {
+    font-size: 22px;
+    color: #263B30;
+}
+
+.logo p {
+    font-size: 10px;
+    color: #718779;
+    letter-spacing: 2px;
+}
+
+.new-chat {
+    padding: 14px;
+    background: #A9CDB8;
+    color: #263B30;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.new-chat:hover {
+    background: #8FB9A2;
+    transform: translateY(-2px);
+}
+
+.history-title {
+    color: #718779;
+    font-size: 12px;
+    margin: 30px 0 15px;
+    letter-spacing: 1px;
+}
+
+.history {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.history-item {
+    padding: 12px;
+    border-radius: 9px;
+    color: #405B49;
+    font-size: 13px;
+    cursor: pointer;
+    margin-bottom: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.history-item:hover,
+.history-item.active {
+    background: #DCEAE1;
+}
+
+.sidebar-bottom {
+    border-top: 1px solid #D0E0D5;
+    padding-top: 20px;
+    color: #718779;
+    font-size: 13px;
+}
+
+/* MAIN CONTENT */
+
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.header {
+    height: 75px;
+    padding: 0 35px;
+    border-bottom: 1px solid #E0EAE3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFFFFF;
+}
+
+.header h3 {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.status {
+    color: #43845C;
+    font-size: 12px;
+}
+
+.status span {
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+    background: #5BA779;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+/* CHAT AREA */
+
+.chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 35px 20px;
+    scroll-behavior: smooth;
+}
+
+.welcome {
+    text-align: center;
+    max-width: 650px;
+    margin: 90px auto 40px;
+}
+
+.welcome-icon {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 25px;
+    border-radius: 23px;
+    background: #A9CDB8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 40px;
+    color: #263B30;
+    box-shadow: 0 8px 25px #A9CDB855;
+}
+
+.welcome h1 {
+    font-size: clamp(27px, 4vw, 38px);
+    margin-bottom: 15px;
+    color: #263B30;
+}
+
+.welcome h1 span {
+    color: #6C9C7D;
+}
+
+.welcome p {
+    color: #718779;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+/* SUGGESTIONS */
+
+.suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+.suggestion {
+    padding: 20px;
+    background: #FFFFFF;
+    border: 1px solid #DCE9E0;
+    border-radius: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.3s;
+    color: #263B30;
+}
+
+.suggestion:hover {
+    border-color: #A9CDB8;
+    background: #EFF6F1;
+    transform: translateY(-3px);
+}
+
+.suggestion strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.suggestion small {
+    color: #718779;
+    font-size: 12px;
+}
+
+/* MESSAGES */
+
+.message {
+    max-width: 850px;
+    margin: 22px auto;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    animation: appear 0.3s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.user-avatar {
+    background: #DCEAE1;
+}
+
+.ai-avatar {
+    background: #A9CDB8;
+    color: #263B30;
+}
+
+.message-content {
+    padding: 14px 18px;
+    background: #FFFFFF;
+    border: 1px solid #E0EAE3;
+    border-radius: 5px 14px 14px 14px;
+    line-height: 1.8;
+    font-size: 14px;
+    color: #344B3C;
+    max-width: calc(100% - 50px);
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+/* MARKDOWN FORMATTING */
+
+.message-content p {
+    margin: 0 0 12px;
+}
+
+.message-content p:last-child {
+    margin-bottom: 0;
+}
+
+.message-content h1,
+.message-content h2,
+.message-content h3,
+.message-content h4 {
+    color: #263B30;
+    margin: 18px 0 10px;
+    line-height: 1.4;
+}
+
+.message-content ul,
+.message-content ol {
+    margin: 10px 0 12px 22px;
+    padding-left: 12px;
+}
+
+.message-content li {
+    margin: 5px 0;
+}
+
+.message-content pre {
+    background: #F1F5F2;
+    border: 1px solid #DCE9E0;
+    border-radius: 10px;
+    padding: 14px;
+    overflow-x: auto;
+    margin: 12px 0;
+}
+
+.message-content code {
+    background: #EFF4F0;
+    border-radius: 4px;
+    padding: 2px 5px;
+    font-family: Consolas, monospace;
+}
+
+.message-content pre code {
+    background: transparent;
+    padding: 0;
+}
+
+.message-content blockquote {
+    border-left: 3px solid #A9CDB8;
+    padding-left: 12px;
+    margin: 12px 0;
+    color: #617568;
+}
+
+.message-content table {
+    border-collapse: collapse;
+    width: 100%;
+    display: block;
+    overflow-x: auto;
+    margin: 12px 0;
+}
+
+.message-content th,
+.message-content td {
+    border: 1px solid #D5E5DA;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+.message-content th {
+    background: #EAF2ED;
+}
+
+.user-message .message-content {
+    background: #EAF3ED;
+    border-color: #CFE2D5;
+}
+
+.message-name {
+    font-size: 12px;
+    color: #5D9271;
+    margin-bottom: 7px;
+    font-weight: 600;
+}
+
+/* TYPING ANIMATION */
+
+.typing {
+    display: flex;
+    gap: 5px;
+    padding: 10px 5px;
+}
+
+.typing span {
+    width: 7px;
+    height: 7px;
+    background: #79A98B;
+    border-radius: 50%;
+    animation: bounce 0.7s infinite alternate;
+}
+
+.typing span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes bounce {
+    to {
+        transform: translateY(-7px);
+        opacity: 0.4;
+    }
+}
+
+/* INPUT AREA */
+
+.input-section {
+    padding: 15px 25px 22px;
+    border-top: 1px solid #E0EAE3;
+    background: #FFFFFF;
+}
+
+.input-box {
+    max-width: 850px;
+    margin: auto;
+    background: #F7FAF8;
+    border: 1px solid #D5E5DA;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px 10px 18px;
+    transition: 0.3s;
+}
+
+.input-box:focus-within {
+    border-color: #A9CDB8;
+    box-shadow: 0 0 12px #A9CDB855;
+}
+
+.input-box input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #263B30;
+    font-size: 15px;
+    padding: 10px 0;
+}
+
+.input-box input::placeholder {
+    color: #8A9C90;
+}
+
+.send-btn {
+    width: 43px;
+    height: 43px;
+    border: none;
+    border-radius: 12px;
+    background: #A9CDB8;
+    color: #263B30;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.send-btn:hover {
+    background: #8FB9A2;
+    transform: scale(1.05);
+}
+
+.send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.footer {
+    text-align: center;
+    color: #8A9C90;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media(max-width: 700px) {
+    .sidebar {
+        display: none;
+    }
+
+    .header {
+        padding: 0 18px;
+    }
+
+    .welcome {
+        margin-top: 50px;
+    }
+
+    .suggestions {
+        grid-template-columns: 1fr;
+    }
+
+    .chat-area {
+        padding: 20px 12px;
+    }
+
+    .input-section {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">✦</div>
+            <div>
+                <h2>Nova AI</h2>
+                <p>SMART ASSISTANT</p>
+            </div>
+        </div>
+
+        <button class="new-chat" onclick="newChat()">
+            + New Chat
+        </button>
+
+        <div class="history-title">RECENT CHATS</div>
+
+        <div class="history" id="history"></div>
+
+        <div class="sidebar-bottom">
+            ✨ Powered by Google Gemini
+            <br><br>
+            AI Assistant • Version 1.0
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <header class="header">
+            <h3>AI Assistant</h3>
+
+            <div class="status">
+                <span></span> Online
+            </div>
+        </header>
+
+        <!-- CHAT AREA -->
+
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome" id="welcome">
+
+                <div class="welcome-icon">✦</div>
+
+                <h1>Welcome to <span>Nova AI</span></h1>
+
+                <p>
+                    Your intelligent AI companion.
+                    Ask questions, explore ideas, learn new things
+                    and get instant answers powered by Gemini.
+                </p>
+
+            </div>
+
+            <div class="suggestions" id="suggestions">
+
+                <div class="suggestion"
+                     onclick="useSuggestion('Explain Artificial Intelligence')">
+
+                    <strong>🧠 Learn Something</strong>
+                    <small>Explain Artificial Intelligence</small>
+
+                </div>
+
+                <div class="suggestion"
+                     onclick="useSuggestion('Give me Python project ideas')">
+
+                    <strong>💻 Coding Help</strong>
+                    <small>Explore programming ideas</small>
+
+                </div>
+
+                <div class="suggestion"
+                     onclick="useSuggestion('Give me a daily productivity plan')">
+
+                    <strong>⚡ Productivity</strong>
+                    <small>Plan your day effectively</small>
+
+                </div>
+
+                <div class="suggestion"
+                     onclick="useSuggestion('Tell me an interesting science fact')">
+
+                    <strong>🌎 Explore</strong>
+                    <small>Discover something interesting</small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- INPUT -->
+
+        <div class="input-section">
+
+            <div class="input-box">
+
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Message Nova AI..."
+                    autocomplete="off"
+                >
+
+                <button
+                    class="send-btn"
+                    id="sendBtn"
+                    onclick="sendMessage()">
+
+                    ➤
+
+                </button>
+
+            </div>
+
+            <div class="footer">
+                Nova AI can make mistakes. Verify important information.
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+let isLoading = false;
+let conversations = [];
+let currentChat = null;
+
+const chatArea = document.getElementById("chatArea");
+const messageInput = document.getElementById("message");
+const sendBtn = document.getElementById("sendBtn");
+const historyElement = document.getElementById("history");
+
+/* MARKDOWN FORMATTING */
+
+function formatMarkdown(text) {
+    let cleanedText = String(text || "");
+
+    // Convert escaped Markdown characters such as \*\* into **.
+    cleanedText = cleanedText.replace(
+        /\\([\\`*_{}\[\]()#+\-.!|>])/g,
+        "$1"
+    );
+
+    // Remove backslashes used as line breaks.
+    cleanedText = cleanedText.replace(/\\(?=\r?\n)/g, "");
+
+    // Repair doubled/nested bold markers such as ****word****.
+    cleanedText = cleanedText.replace(
+        /\*{4}([\s\S]*?)\*{4}/g,
+        "**$1**"
+    );
+
+    const html = marked.parse(cleanedText, {
+        gfm: true,
+        breaks: true
+    });
+
+    return DOMPurify.sanitize(html);
+}
+
+/* NEW CHAT */
+
+function newChat() {
+    if (isLoading) return;
+
+    currentChat = null;
+
+    chatArea.innerHTML = `
+        <div class="welcome" id="welcome">
+            <div class="welcome-icon">✦</div>
+            <h1>Welcome to <span>Nova AI</span></h1>
+            <p>
+                Your intelligent AI companion.
+                Ask questions, explore ideas and learn new things!
+            </p>
+        </div>
+
+        <div class="suggestions" id="suggestions">
+
+            <div class="suggestion"
+                 onclick="useSuggestion('Explain Artificial Intelligence')">
+                <strong>🧠 Learn Something</strong>
+                <small>Explain Artificial Intelligence</small>
+            </div>
+
+            <div class="suggestion"
+                 onclick="useSuggestion('Give me Python project ideas')">
+                <strong>💻 Coding Help</strong>
+                <small>Explore programming ideas</small>
+            </div>
+
+            <div class="suggestion"
+                 onclick="useSuggestion('Give me a daily productivity plan')">
+                <strong>⚡ Productivity</strong>
+                <small>Plan your day effectively</small>
+            </div>
+
+            <div class="suggestion"
+                 onclick="useSuggestion('Tell me an interesting science fact')">
+                <strong>🌎 Explore</strong>
+                <small>Discover something interesting</small>
+            </div>
+
+        </div>
+    `;
+
+    renderHistory();
+    messageInput.focus();
+}
+
+/* SUGGESTIONS */
+
+function useSuggestion(text) {
+    messageInput.value = text;
+    sendMessage();
+}
+
+/* ADD MESSAGE */
+
+function addMessage(text, sender) {
+    document.getElementById("welcome")?.remove();
+    document.getElementById("suggestions")?.remove();
+
+    const messageDiv = document.createElement("div");
+
+    messageDiv.className = "message " +
+        (sender === "user" ? "user-message" : "ai-message");
+
+    const avatar = document.createElement("div");
+
+    avatar.className = "avatar " +
+        (sender === "user" ? "user-avatar" : "ai-avatar");
+
+    avatar.textContent = sender === "user" ? "👤" : "✦";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const name = document.createElement("div");
+    name.className = "message-name";
+
+    name.textContent = sender === "user" ? "You" : "Nova AI";
+
+    const textElement = document.createElement("div");
+
+    // Render AI responses as Markdown.
+    // Keep user messages as plain text.
+    if (sender === "ai") {
+        textElement.innerHTML = formatMarkdown(text);
+    } else {
+        textElement.textContent = text;
+    }
+
+    content.appendChild(name);
+    content.appendChild(textElement);
+
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(content);
+
+    chatArea.appendChild(messageDiv);
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    return messageDiv;
+}
+
+/* TYPING INDICATOR */
+
+function showTyping() {
+    const typingDiv = document.createElement("div");
+
+    typingDiv.className = "message";
+    typingDiv.id = "typing";
+
+    typingDiv.innerHTML = `
+        <div class="avatar ai-avatar">✦</div>
+
+        <div class="message-content">
+            <div class="message-name">Nova AI</div>
+
+            <div class="typing">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    `;
+
+    chatArea.appendChild(typingDiv);
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+/* LOAD SAVED CHATS FROM DATABASE */
+
+async function loadSavedChats() {
+    try {
+        const response = await fetch("/api/chats");
+
+        if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Could not load chat history."
+            );
+        }
+
+        const savedChats = Array.isArray(data)
+            ? data
+            : (data.chats || []);
+
+        conversations = savedChats.map(chat => ({
+            id: chat.id,
+            title: chat.title || "New Chat",
+            messages: []
+        }));
+
+        renderHistory();
+
+    } catch (error) {
+        console.error("Chat history error:", error);
+    }
+}
+
+/* DISPLAY CHAT HISTORY */
+
+function renderHistory() {
+    historyElement.innerHTML = "";
+
+    conversations.forEach(chat => {
+        const item = document.createElement("div");
+
+        item.className = "history-item" +
+            (currentChat &&
+             String(chat.id) === String(currentChat.id)
+                ? " active" : "");
+
+        item.textContent = "💬 " + chat.title;
+        item.title = chat.title;
+
+        item.onclick = () => loadChat(chat);
+
+        historyElement.appendChild(item);
+    });
+}
+
+/* LOAD PREVIOUS CHAT */
+
+async function loadChat(chat) {
+    if (isLoading) return;
+
+    try {
+        const response = await fetch(`/api/chats/${chat.id}`);
+
+        if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Could not open this chat."
+            );
+        }
+
+        const savedMessages = Array.isArray(data)
+            ? data
+            : (data.messages || []);
+
+        currentChat = {
+            id: chat.id,
+            title: chat.title,
+
+            messages: savedMessages.map(message => ({
+                sender:
+                    message.role === "user" ||
+                    message.sender === "user"
+                        ? "user" : "ai",
+
+                text: message.content ?? message.text ?? ""
+            }))
+        };
+
+        chatArea.innerHTML = "";
+
+        if (currentChat.messages.length === 0) {
+
+            chatArea.innerHTML = `
+                <div class="welcome" id="welcome">
+                    <div class="welcome-icon">✦</div>
+                    <h1>Welcome to <span>Nova AI</span></h1>
+                    <p>This conversation has no messages yet.</p>
+                </div>
+            `;
+
+        } else {
+
+            currentChat.messages.forEach(message => {
+                addMessage(
+                    message.text,
+                    message.sender
+                );
+            });
+
+        }
+
+        renderHistory();
+
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* SEND MESSAGE TO GEMINI */
+
+async function sendMessage() {
+
+    const message = messageInput.value.trim();
+
+    if (!message || isLoading) return;
+
+    isLoading = true;
+    sendBtn.disabled = true;
+
+    messageInput.value = "";
+
+    // Create a new conversation if needed.
+    if (!currentChat) {
+
+        currentChat = {
+            id: null,
+            title: message.slice(0, 45),
+            messages: []
+        };
+
+        conversations.unshift(currentChat);
+    }
+
+    currentChat.messages.push({
+        sender: "user",
+        text: message
+    });
+
+    addMessage(message, "user");
+
+    showTyping();
+
+    renderHistory();
+
+    try {
+
+        const response = await fetch("/chat", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message: message,
+                chat_id: currentChat.id
+            })
+
+        });
+
+        const data = await response.json();
+
+        document.getElementById("typing")?.remove();
+
+        if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Something went wrong."
+            );
+        }
+
+        const reply = data.reply ||
+            "Sorry, I could not generate a response.";
+
+        // Receive the database chat ID from Flask.
+        if (data.chat_id !== undefined && data.chat_id !== null) {
+            currentChat.id = data.chat_id;
+        }
+
+        currentChat.messages.push({
+            sender: "ai",
+            text: reply
+        });
+
+        addMessage(reply, "ai");
+
+        // Refresh sidebar from the database.
+        await loadSavedChats();
+
+        // Keep the current conversation selected.
+        const refreshedChat = conversations.find(
+            chat => String(chat.id) === String(currentChat.id)
+        );
+
+        if (refreshedChat) {
+            currentChat.title = refreshedChat.title;
+            currentChat.id = refreshedChat.id;
+        }
+
+        renderHistory();
+
+    }
+
+    catch(error) {
+
+        document.getElementById("typing")?.remove();
+
+        addMessage(
+            "Sorry! " + error.message,
+            "ai"
+        );
+
+    }
+
+    finally {
+
+        isLoading = false;
+        sendBtn.disabled = false;
+        messageInput.focus();
+
+    }
+}
+
+/* ENTER KEY */
+
+messageInput.addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+
+        event.preventDefault();
+
+        sendMessage();
+
+    }
+
+});
+
+/* LOAD CHAT HISTORY WHEN PAGE OPENS */
+
+document.addEventListener("DOMContentLoaded", function() {
+    loadSavedChats();
+});
+
+</script>
+
+</body>
+</html>

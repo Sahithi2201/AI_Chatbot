@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Nova AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F2F7F3;
+            color: #263B30;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            min-height: 570px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(38, 59, 48, 0.12);
+        }
+
+        .left {
+            background: #A9CDB8;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 55px;
+        }
+
+        .logo {
+            font-size: 35px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .left h1 {
+            font-size: 36px;
+            margin-bottom: 18px;
+        }
+
+        .left p {
+            line-height: 1.8;
+            font-size: 15px;
+            color: #344B3C;
+        }
+
+        .right {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 55px 45px;
+        }
+
+        .right h2 {
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #829187;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #D5E5DA;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #79A98B;
+            box-shadow: 0 0 0 3px #A9CDB822;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #6C9C7D;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #527F63;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 14px;
+            color: #718779;
+        }
+
+        .switch a {
+            color: #527F63;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .error {
+            color: #D04444;
+            font-size: 13px;
+            margin-bottom: 15px;
+            min-height: 18px;
+        }
+
+        @media(max-width: 700px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .left {
+                padding: 30px;
+            }
+
+            .left h1 {
+                font-size: 27px;
+            }
+
+            .right {
+                padding: 35px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="left">
+        <div class="logo">✦ Nova AI</div>
+        <h1>Welcome Back!</h1>
+        <p>
+            Your intelligent AI companion is ready.
+            Sign in to continue your conversations,
+            explore ideas and access your saved chats.
+        </p>
+    </div>
+
+    <div class="right">
+
+        <h2>Login</h2>
+        <p class="subtitle">Enter your account details to continue.</p>
+
+        <form id="loginForm">
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <div class="error" id="error"></div>
+
+            <button type="submit" id="loginBtn">
+                Login to Nova AI
+            </button>
+
+        </form>
+
+        <div class="switch">
+            Don't have an account?
+            <a href="/register">Create Account</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    const errorElement = document.getElementById("error");
+
+    loginForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        errorElement.textContent = "";
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Logging in...";
+
+        try {
+
+            const response = await fetch("/api/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Login failed.");
+            }
+
+            window.location.href = "/";
+
+        } catch (error) {
+
+            errorElement.textContent = error.message;
+
+        } finally {
+
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Login to Nova AI";
+
+        }
+
+    });
+</script>
+
+</body>
+</html>

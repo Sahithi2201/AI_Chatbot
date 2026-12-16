@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Nova AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F2F7F3;
+            color: #263B30;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            min-height: 600px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 15px 45px rgba(38, 59, 48, 0.12);
+        }
+
+        .left {
+            background: #A9CDB8;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 55px;
+        }
+
+        .logo {
+            font-size: 35px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .left h1 {
+            font-size: 36px;
+            margin-bottom: 18px;
+        }
+
+        .left p {
+            line-height: 1.8;
+            font-size: 15px;
+            color: #344B3C;
+        }
+
+        .right {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 45px;
+        }
+
+        .right h2 {
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #829187;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #D5E5DA;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #79A98B;
+            box-shadow: 0 0 0 3px #A9CDB822;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #6C9C7D;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #527F63;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #718779;
+        }
+
+        .switch a {
+            color: #527F63;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .error {
+            color: #D04444;
+            font-size: 13px;
+            margin-bottom: 12px;
+            min-height: 18px;
+        }
+
+        @media(max-width: 700px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .left {
+                padding: 30px;
+            }
+
+            .left h1 {
+                font-size: 27px;
+            }
+
+            .right {
+                padding: 35px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="left">
+        <div class="logo">✦ Nova AI</div>
+        <h1>Start Your Journey!</h1>
+        <p>
+            Create your Nova AI account and experience
+            intelligent conversations. Save your chats
+            and access them whenever you log in.
+        </p>
+    </div>
+
+    <div class="right">
+
+        <h2>Create Account</h2>
+        <p class="subtitle">Register to get started with Nova AI.</p>
+
+        <form id="registerForm">
+
+            <label for="username">Full Name</label>
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter your name"
+                required
+            >
+
+            <label for="email">Email Address</label>
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Minimum 8 characters"
+                minlength="8"
+                required
+            >
+
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Re-enter your password"
+                minlength="8"
+                required
+            >
+
+            <div class="error" id="error"></div>
+
+            <button type="submit" id="registerBtn">
+                Create Account
+            </button>
+
+        </form>
+
+        <div class="switch">
+            Already have an account?
+            <a href="/login">Login</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const registerForm = document.getElementById("registerForm");
+    const registerBtn = document.getElementById("registerBtn");
+    const errorElement = document.getElementById("error");
+
+    registerForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        errorElement.textContent = "";
+
+        const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (password.length < 8) {
+            errorElement.textContent = "Password must contain at least 8 characters.";
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            errorElement.textContent = "Passwords do not match.";
+            return;
+        }
+
+        registerBtn.disabled = true;
+        registerBtn.textContent = "Creating Account...";
+
+        try {
+
+            const response = await fetch("/api/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: username,
+                    email: email,
+                    password: password
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Registration failed.");
+            }
+
+            window.location.href = "/";
+
+        } catch (error) {
+
+            errorElement.textContent = error.message;
+
+        } finally {
+
+            registerBtn.disabled = false;
+            registerBtn.textContent = "Create Account";
+
+        }
+
+    });
+</script>
+
+</body>
+</html>
