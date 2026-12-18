@@ -109,6 +109,9 @@ Register an account, log in, and start chatting with Nova AI!
 
 **Sahithi Kancharla**
 
+
+** URL**: https://aichatbot-production-8717fab0.up.railway.app/
+
 - GitHub: [@Sahithi2201](https://github.com/Sahithi2201)
 - Project: [Nova AI – AI Chatbot](https://github.com/Sahithi2201/AI_Chatbot)
 
